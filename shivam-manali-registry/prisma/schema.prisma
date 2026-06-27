@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GiftStatus {
+  AVAILABLE
+  RESERVED
+  GIFTED
+}
+
+enum GiftCategory {
+  HOME
+  KITCHEN
+  EXPERIENCES
+  TRAVEL
+  CASH_FUND
+  BOOKS_ART
+  ELECTRONICS
+  BEDROOM
+  WELLNESS
+  OTHER
+}
+
+model Gift {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String?
+  price       Float?
+  priceLabel  String?      // e.g. "₹5,000–10,000"
+  storeUrl    String?
+  storeName   String?      // "Amazon", "Nicobar", etc.
+  category    GiftCategory
+  status      GiftStatus   @default(AVAILABLE)
+  priority    Int          @default(0)  // Higher = shown first
+  isVisible   Boolean      @default(true)
+  notes       String?      // Private admin-only note
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  reservation Reservation?
+}
+
+model Reservation {
+  id           String   @id @default(cuid())
+  giftId       String   @unique
+  gift         Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+  guestName    String
+  guestEmail   String
+  guestMessage String?
+  confirmedAt  DateTime @default(now())
+  token        String   @unique @default(cuid())
+}
+
+model Suggestion {
+  id          String   @id @default(cuid())
+  guestName   String
+  guestEmail  String?
+  suggestion  String
+  link        String?
+  priceRange  String?
+  createdAt   DateTime @default(now())
+  isReviewed  Boolean  @default(false)
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String   // bcrypt hashed
+  createdAt DateTime @default(now())
+}
